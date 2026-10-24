@@ -17,6 +17,7 @@
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${MAPS_API_KEY}" />
+
         <uses-library
             android:name="org.apache.http.legacy"
             android:required="false" />
@@ -55,6 +56,12 @@
             android:name=".ui.CityDialog"
             android:exported="false"
             android:label="@string/title_activity_city_dialog"
+            android:theme="@style/Theme.WeatherApp"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".mainViewModel.MainActivity1"
+            android:exported="false"
+            android:label="@string/title_activity_main1"
             android:theme="@style/Theme.WeatherApp"
             android:windowSoftInputMode="adjustResize" />
     </application>

@@ -6,4 +6,5 @@
     <string name="title_activity_register">RegisterActivity</string>
     <string name="title_activity_botton_nav_item">BottonNavItem</string>
     <string name="title_activity_city_dialog">CityDialog</string>
+    <string name="title_activity_main1">MainActivity1</string>
 </resources>
