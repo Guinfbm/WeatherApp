@@ -64,8 +64,7 @@ class MainActivity : ComponentActivity() {
             val viewModel: MainViewModel by viewModels()
             var showDialog by remember { mutableStateOf(false) }
 
-            WeatherAppTheme {
-                if (showDialog) {
+            WeatherAppTheme { if (showDialog) {
                     CityDialog(
                         onDismiss = { showDialog = false },
                         onConfirm = { city ->
@@ -80,10 +79,18 @@ class MainActivity : ComponentActivity() {
                         TopAppBar(
                             title = { Text("Bem-vindo/a!") },
                             actions = {
-                                IconButton(onClick = { finish() }) {
+                                IconButton(
+                                    onClick = {
+                                        val intent = Intent(this@MainActivity, LoginActivity::class.java)
+                                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
+                                                Intent.FLAG_ACTIVITY_CLEAR_TASK
+                                        startActivity(intent)
+                                        finish()
+                                    }
+                                ) {
                                     Icon(
                                         imageVector = Icons.AutoMirrored.Filled.ExitToApp,
-                                        contentDescription = "Localized description"
+                                        contentDescription = "Sair"
                                     )
                                 }
                             }

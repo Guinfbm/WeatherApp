@@ -112,7 +112,7 @@ fun RegisterPage(modifier: Modifier = Modifier) {
                 enabled = nome.isNotEmpty() &&
                         email.isNotEmpty() &&
                         senha.isNotEmpty() &&
-                        repetirSenha.isNotEmpty()
+                        repetirSenha == senha
             ) {
                 Text("Registrar")
             }

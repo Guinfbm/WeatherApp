@@ -57,15 +57,15 @@ fun HomePage(modifier: Modifier = Modifier,
                 .fillMaxWidth(),
             horizontalArrangement = Arrangement.Center
         ) {
-            Button(
-                onClick = {
-                    val intent = Intent(activity, LoginActivity::class.java)
-                    activity.startActivity(intent)
-                    activity.finish() // Fecha MainActivity para não acumular telas
-                },
-            ) {
-                Text("Sair")
-            }
+//            Button(
+//                onClick = {
+//                    val intent = Intent(activity, LoginActivity::class.java)
+//                    activity.startActivity(intent)
+//                    activity.finish() // Fecha MainActivity para não acumular telas
+//                },
+//            ) {
+//                Text("Sair")
+//            }
         }
     }
 }
