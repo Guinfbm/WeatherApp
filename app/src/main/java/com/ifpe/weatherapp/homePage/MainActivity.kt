@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.ifpe.weatherapp.LoginActivity
 import com.ifpe.weatherapp.mainViewModel.MainViewModel
 import com.ifpe.weatherapp.ui.CityDialog
@@ -73,11 +75,7 @@ class MainActivity : ComponentActivity() {
                             actions = {
                                 IconButton(
                                     onClick = {
-                                        val intent = Intent(this@MainActivity, LoginActivity::class.java)
-                                        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                                                Intent.FLAG_ACTIVITY_CLEAR_TASK
-                                        startActivity(intent)
-                                        finish()
+                                        Firebase.auth.signOut()
                                     }
                                 ) {
                                     Icon(

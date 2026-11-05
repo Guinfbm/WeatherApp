@@ -1,6 +1,5 @@
 package com.ifpe.weatherapp
 
-
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
@@ -30,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.ifpe.weatherapp.homePage.MainActivity
 import com.ifpe.weatherapp.ui.theme.WeatherAppTheme
 
@@ -40,7 +41,6 @@ class LoginActivity : ComponentActivity() {
         setContent {
             WeatherAppTheme {
                 LoginPage()
-
             }
         }
     }
@@ -49,11 +49,10 @@ class LoginActivity : ComponentActivity() {
 @Composable
 fun LoginPage(modifier: Modifier = Modifier) {
 
-    val modifier = modifier.fillMaxWidth(fraction = 0.9f)
+    val modifierField = modifier.fillMaxWidth(fraction = 0.9f)
     var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }
-    var activity = LocalActivity.current as Activity
-
+    val activity = LocalActivity.current as Activity
 
     Column(
         modifier = modifier
@@ -66,33 +65,36 @@ fun LoginPage(modifier: Modifier = Modifier) {
             text = "Bem-vindo",
             fontSize = 24.sp
         )
-        Spacer(modifier = modifier.size(12.dp))
+        Spacer(modifier = Modifier.size(12.dp))
         OutlinedTextField(
             value = email,
             label = { Text(text = "Digite seu e-email") },
-            modifier = modifier,
+            modifier = modifierField,
             onValueChange = { email = it }
         )
 
         OutlinedTextField(
             value = password,
             label = { Text(text = "Digite sua senha") },
-            modifier = modifier,
+            modifier = modifierField,
             onValueChange = { password = it },
             visualTransformation = PasswordVisualTransformation()
         )
         Row(
-            modifier = modifier
+            modifier = modifierField
                 .padding(1.dp)
                 .fillMaxWidth(),
-
         ) {
             Button(
                 onClick = {
-                    Toast.makeText(activity, "Login OK!", Toast.LENGTH_LONG).show()
-                    val intent = Intent(activity, MainActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    activity.startActivity(intent)
-                    activity.finish() // Fecha MainActivity para não acumular telas
+                    Firebase.auth.signInWithEmailAndPassword(email, password)
+                        .addOnCompleteListener(activity) { task ->
+                            if (task.isSuccessful) {
+                                Toast.makeText(activity, "Login OK!", Toast.LENGTH_LONG).show()
+                            } else {
+                                Toast.makeText(activity, "Login FALHOU!", Toast.LENGTH_LONG).show()
+                            }
+                        }
                 },
                 enabled = email.isNotEmpty() && password.isNotEmpty()
             ) {
@@ -114,6 +116,5 @@ fun LoginPage(modifier: Modifier = Modifier) {
             }
         }
     }
-
 }
 
