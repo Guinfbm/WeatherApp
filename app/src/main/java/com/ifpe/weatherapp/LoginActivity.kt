@@ -87,16 +87,22 @@ fun LoginPage(modifier: Modifier = Modifier) {
         ) {
             Button(
                 onClick = {
-                    Firebase.auth.signInWithEmailAndPassword(email, password)
+                    val trimmedEmail = email.trim()
+                    Firebase.auth.signInWithEmailAndPassword(trimmedEmail, password)
                         .addOnCompleteListener(activity) { task ->
                             if (task.isSuccessful) {
                                 Toast.makeText(activity, "Login OK!", Toast.LENGTH_LONG).show()
+                                val intent = Intent(activity, MainActivity::class.java).apply {
+                                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                }
+                                activity.startActivity(intent)
+                                activity.finish()
                             } else {
                                 Toast.makeText(activity, "Login FALHOU!", Toast.LENGTH_LONG).show()
                             }
                         }
                 },
-                enabled = email.isNotEmpty() && password.isNotEmpty()
+                enabled = email.isNotBlank() && password.isNotEmpty()
             ) {
                 Text("Login")
             }
