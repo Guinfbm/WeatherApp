@@ -1,6 +1,8 @@
 package com.ifpe.weatherapp
 
 import android.app.Activity
+import android.content.Intent
+import com.ifpe.weatherapp.homePage.MainActivity
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -29,6 +31,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
+import com.ifpe.weatherapp.db.fb.FBDatabase
+import com.ifpe.weatherapp.db.fb.toFBUser
+import com.ifpe.weatherapp.model.User
 import com.ifpe.weatherapp.ui.theme.WeatherAppTheme
 
 class RegisterActivity : ComponentActivity() {
@@ -102,6 +107,12 @@ fun RegisterPage(modifier: Modifier = Modifier) {
                     Firebase.auth.createUserWithEmailAndPassword(email, senha)
                         .addOnCompleteListener(activity) { task ->
                             if (task.isSuccessful) {
+                                FBDatabase().register(User(nome, email).toFBUser())
+                                val intent = Intent(activity, MainActivity::class.java).apply {
+                                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                }
+                                activity.startActivity(intent)
+                                activity.finish()
                                 Toast.makeText(activity, "Registro OK!", Toast.LENGTH_LONG).show()
                             } else {
                                 Toast.makeText(activity, "Registro FALHOU!", Toast.LENGTH_LONG).show()

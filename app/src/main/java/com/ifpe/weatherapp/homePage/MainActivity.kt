@@ -32,7 +32,10 @@ import androidx.navigation.compose.rememberNavController
 import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.ifpe.weatherapp.LoginActivity
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ifpe.weatherapp.db.fb.FBDatabase
 import com.ifpe.weatherapp.mainViewModel.MainViewModel
+import com.ifpe.weatherapp.mainViewModel.MainViewModelFactory
 import com.ifpe.weatherapp.ui.CityDialog
 import com.ifpe.weatherapp.ui.nav.BottomNavBar
 import com.ifpe.weatherapp.ui.nav.BottomNavItem
@@ -48,7 +51,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val navController = rememberNavController()
-            val viewModel: MainViewModel by viewModels()
+            val fbDB = remember { FBDatabase() }
+            val viewModel: MainViewModel = viewModel(
+                factory = MainViewModelFactory(fbDB)
+            )
             var showDialog by remember { mutableStateOf(false) }
             val currentRoute = navController.currentBackStackEntryAsState()
             val showButton = currentRoute.value?.destination?.hasRoute(Route.List::class) == true
@@ -72,7 +78,7 @@ class MainActivity : ComponentActivity() {
                     topBar = {
                         TopAppBar(
                             title = {
-                                val userName = viewModel.user?.name
+                                val userName = viewModel.user?.name?.ifBlank { null } ?: Firebase.auth.currentUser?.email?.substringBefore('@')
                                 Text(if (!userName.isNullOrBlank()) "Bem-vindo/a $userName!" else "Bem-vindo/a!")
                             },
                             actions = {
