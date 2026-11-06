@@ -4,6 +4,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentChange
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Source
 import com.google.firebase.firestore.firestore
 
 class FBDatabase {
@@ -17,22 +18,28 @@ class FBDatabase {
 
     private val auth = Firebase.auth
     private val db = Firebase.firestore
+    private var userDocReg: ListenerRegistration? = null
     private var citiesListReg: ListenerRegistration? = null
     private var listener: Listener? = null
 
     init {
         auth.addAuthStateListener { auth ->
             if (auth.currentUser == null) {
+                userDocReg?.remove()
                 citiesListReg?.remove()
                 listener?.onUserSignOut()
                 return@addAuthStateListener
             }
             val refCurrUser = db.collection("users").document(auth.currentUser!!.uid)
-            refCurrUser.get().addOnSuccessListener {
-                it.toObject(FBUser::class.java)?.let { user ->
+
+            // SnapshotListener lê tanto do cache offline quanto do servidor em tempo real
+            userDocReg = refCurrUser.addSnapshotListener { snapshot, ex ->
+                if (ex != null) return@addSnapshotListener
+                snapshot?.toObject(FBUser::class.java)?.let { user ->
                     listener?.onUserLoaded(user)
                 }
             }
+
             citiesListReg = refCurrUser.collection("cities")
                 .addSnapshotListener { snapshots, ex ->
                     if (ex != null) return@addSnapshotListener
@@ -52,6 +59,21 @@ class FBDatabase {
 
     fun setListener(listener: Listener?) {
         this.listener = listener
+        if (listener != null && auth.currentUser != null) {
+            val refCurrUser = db.collection("users").document(auth.currentUser!!.uid)
+            refCurrUser.get().addOnSuccessListener {
+                it.toObject(FBUser::class.java)?.let { user ->
+                    listener.onUserLoaded(user)
+                }
+            }.addOnFailureListener {
+                // Caso esteja offline ou sem rede, busca direto do cache local
+                refCurrUser.get(Source.CACHE).addOnSuccessListener { snap ->
+                    snap.toObject(FBUser::class.java)?.let { user ->
+                        listener.onUserLoaded(user)
+                    }
+                }
+            }
+        }
     }
 
     fun register(user: FBUser) {
