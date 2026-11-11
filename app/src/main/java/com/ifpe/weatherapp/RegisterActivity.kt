@@ -1,8 +1,6 @@
 package com.ifpe.weatherapp
 
 import android.app.Activity
-import android.content.Intent
-import com.ifpe.weatherapp.homePage.MainActivity
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -108,11 +106,6 @@ fun RegisterPage(modifier: Modifier = Modifier) {
                         .addOnCompleteListener(activity) { task ->
                             if (task.isSuccessful) {
                                 FBDatabase().register(User(nome, email).toFBUser())
-                                val intent = Intent(activity, MainActivity::class.java).apply {
-                                    flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
-                                }
-                                activity.startActivity(intent)
-                                activity.finish()
                                 Toast.makeText(activity, "Registro OK!", Toast.LENGTH_LONG).show()
                             } else {
                                 Toast.makeText(activity, "Registro FALHOU!", Toast.LENGTH_LONG).show()

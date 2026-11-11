@@ -51,24 +51,6 @@
             android:label="@string/title_activity_register"
             android:theme="@style/Theme.WeatherApp"
             android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ui.nav.BottonNavItem"
-            android:exported="false"
-            android:label="@string/title_activity_botton_nav_item"
-            android:theme="@style/Theme.WeatherApp"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".ui.CityDialog"
-            android:exported="false"
-            android:label="@string/title_activity_city_dialog"
-            android:theme="@style/Theme.WeatherApp"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".mainViewModel.MainActivity1"
-            android:exported="false"
-            android:label="@string/title_activity_main1"
-            android:theme="@style/Theme.WeatherApp"
-            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
