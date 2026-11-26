@@ -38,7 +38,7 @@ class MainViewModel(private val db: FBDatabase = FBDatabase()) : ViewModel(), FB
     }
 
     override fun onUserSignOut() {
-        // sem implementação por enquanto
+        // sem implementação por enquanto !
     }
 
     override fun onCityAdded(city: FBCity) {
