@@ -33,7 +33,7 @@ import com.ifpe.weatherapp.ui.theme.WeatherAppTheme
 
 @Composable
 fun HomePage(modifier: Modifier = Modifier,
-             viewModel: MainViewModel = MainViewModel()) {
+             viewModel: MainViewModel) {
 
     val activity = LocalActivity.current as ComponentActivity
 
