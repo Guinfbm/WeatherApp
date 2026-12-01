@@ -20,6 +20,7 @@ import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.ifpe.weatherapp.mainViewModel.MainViewModel
+import com.ifpe.weatherapp.model.Weather
 
 @Composable
 fun MapPage(
@@ -53,8 +54,10 @@ fun MapPage(
         viewModel.cities.forEach { city ->
             city.location?.let { location ->
                 key(city.name, location) {
+                    val weather = viewModel.weather(city.name)
+                    val desc = if (weather == Weather.LOADING) "Carregando clima..." else weather.desc
                     val markerState = remember { MarkerState(position = location) }
-                    Marker(state = markerState, title = city.name, snippet = "$location")
+                    Marker(state = markerState, title = city.name, snippet = desc)
                 }
             }
         }
