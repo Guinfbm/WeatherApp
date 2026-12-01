@@ -33,10 +33,14 @@ class MainViewModel(
         db.remove(city.toFBCity())
     }
 
-    fun addCity(name: String) {
-        service.getLocation(name) { lat, lng ->
-            if (lat != null && lng != null) {
-                db.add(City(name = name, location = LatLng(lat, lng)).toFBCity())
+    fun addCity(name: String, location: LatLng? = null) {
+        if (location != null) {
+            db.add(City(name = name, location = location).toFBCity())
+        } else {
+            service.getLocation(name) { lat, lng ->
+                if (lat != null && lng != null) {
+                    db.add(City(name = name, location = LatLng(lat, lng)).toFBCity())
+                }
             }
         }
     }

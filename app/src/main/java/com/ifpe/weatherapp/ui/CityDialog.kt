@@ -32,11 +32,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.google.android.gms.maps.model.LatLng
 
 @Composable
 fun CityDialog(
     onDismiss: () -> Unit,
-    onConfirm: (city: String) -> Unit,
+    onConfirm: (city: String, location: LatLng?) -> Unit,
     viewModel: CityDialogViewModel
 ) {
     Dialog(onDismissRequest = { onDismiss() }) {
@@ -84,9 +85,11 @@ fun CityDialog(
                                 .heightIn(max = 200.dp)
                         ) {
                             items(viewModel.suggestions) { city ->
+                                val subtitle = viewModel.getSubtitle(city)
                                 ListItem(
                                     headlineContent = { Text(city.name) },
-                                    modifier = Modifier.clickable { onConfirm(city.name) }
+                                    supportingContent = subtitle?.let { { Text(it) } },
+                                    modifier = Modifier.clickable { onConfirm(city.name, city.location) }
                                 )
                             }
                         }
@@ -94,7 +97,7 @@ fun CityDialog(
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    onClick = { onConfirm(viewModel.query) },
+                    onClick = { onConfirm(viewModel.query, null) },
                     enabled = viewModel.query.isNotBlank(),
                     modifier = Modifier
                         .fillMaxWidth()

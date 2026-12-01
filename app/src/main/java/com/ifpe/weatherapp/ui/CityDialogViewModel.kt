@@ -13,21 +13,34 @@ class CityDialogViewModel(private val service: WeatherService) : ViewModel() {
     var query by mutableStateOf("")
     var suggestions by mutableStateOf<List<City>>(emptyList())
         private set
+    private var subtitles by mutableStateOf<Map<City, String>>(emptyMap())
+
+    fun getSubtitle(city: City): String? = subtitles[city]
 
     fun onQueryChanged(value: String) {
         query = value
         if (value.length < 3) {
             suggestions = emptyList()
+            subtitles = emptyMap()
         } else {
             service.cancelAll()
             service.search(query) { res ->
-                val cities = res?.mapNotNull { loc ->
+                if (res == null) return@search
+                val newSubtitles = mutableMapOf<City, String>()
+                val cities = res.mapNotNull { loc ->
                     val name = loc.name ?: return@mapNotNull null
                     val lat = loc.lat ?: return@mapNotNull null
                     val lon = loc.lon ?: return@mapNotNull null
-                    City(name, location = LatLng(lat, lon))
+                    val city = City(name, location = LatLng(lat, lon))
+                    val label = listOfNotNull(
+                        loc.region?.takeIf { it.isNotBlank() },
+                        loc.country?.takeIf { it.isNotBlank() }
+                    ).joinToString(", ")
+                    if (label.isNotBlank()) newSubtitles[city] = label
+                    city
                 }
-                cities?.let { suggestions = it.toList() }
+                subtitles = newSubtitles
+                suggestions = cities
             }
         }
     }

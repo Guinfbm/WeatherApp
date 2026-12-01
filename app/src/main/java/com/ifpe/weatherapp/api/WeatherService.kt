@@ -21,13 +21,14 @@ class WeatherService {
 
     fun getName(lat: Double, lng: Double, onResponse: (String?) -> Unit) {
         search("$lat,$lng") { list ->
-            list?.forEach { onResponse(it.name) }
+            onResponse(list?.firstOrNull()?.name)
         }
     }
 
     fun getLocation(name: String, onResponse: (lat: Double?, long: Double?) -> Unit) {
         search(name) { list ->
-            list?.forEach { onResponse(it.lat, it.lon) }
+            val first = list?.firstOrNull()
+            onResponse(first?.lat, first?.lon)
         }
     }
 
