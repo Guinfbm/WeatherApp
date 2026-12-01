@@ -38,6 +38,8 @@ import com.ifpe.weatherapp.db.fb.FBDatabase
 import com.ifpe.weatherapp.mainViewModel.MainViewModel
 import com.ifpe.weatherapp.mainViewModel.MainViewModelFactory
 import com.ifpe.weatherapp.ui.CityDialog
+import com.ifpe.weatherapp.ui.CityDialogViewModel
+import com.ifpe.weatherapp.ui.CityDialogViewModelFactory
 import com.ifpe.weatherapp.ui.nav.BottomNavBar
 import com.ifpe.weatherapp.ui.nav.BottomNavItem
 import com.ifpe.weatherapp.ui.nav.MainNavHost
@@ -57,6 +59,9 @@ class MainActivity : ComponentActivity() {
             val viewModel: MainViewModel = viewModel(
                 factory = MainViewModelFactory(fbDB, weatherService)
             )
+            val cityDialogViewModel: CityDialogViewModel = viewModel(
+                factory = CityDialogViewModelFactory(weatherService)
+            )
             var showDialog by remember { mutableStateOf(false) }
             val currentRoute = navController.currentBackStackEntryAsState()
             val showButton = currentRoute.value?.destination?.hasRoute(Route.List::class) == true
@@ -72,7 +77,8 @@ class MainActivity : ComponentActivity() {
                         onConfirm = { city ->
                             if (city.isNotBlank()) viewModel.addCity(city)
                             showDialog = false
-                        }
+                        },
+                        viewModel = cityDialogViewModel
                     )
                 }
 
@@ -107,7 +113,10 @@ class MainActivity : ComponentActivity() {
                     },
                     floatingActionButton = {
                         if (showButton) {
-                            FloatingActionButton(onClick = { showDialog = true }) {
+                            FloatingActionButton(onClick = {
+                                cityDialogViewModel.onQueryChanged("")
+                                showDialog = true
+                            }) {
                                 Icon(Icons.Default.Add, contentDescription = "Adicionar")
                             }
                         }

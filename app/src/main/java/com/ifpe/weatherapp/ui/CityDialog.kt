@@ -13,29 +13,33 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.material3.Surface
 
 @Composable
-fun CityDialog(onDismiss: () -> Unit, onConfirm: (city: String) -> Unit) {
-    val cityName = remember { mutableStateOf("") }
-    Dialog(onDismissRequest = { onDismiss() } ) {
+fun CityDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (city: String) -> Unit,
+    viewModel: CityDialogViewModel
+) {
+    Dialog(onDismissRequest = { onDismiss() }) {
         Surface(shape = RoundedCornerShape(16.dp)) {
             Column(modifier = Modifier.padding(20.dp)) {
                 Row(
@@ -46,20 +50,58 @@ fun CityDialog(onDismiss: () -> Unit, onConfirm: (city: String) -> Unit) {
                     Text(text = "Adicionar cidade favorita:")
                     Icon(
                         imageVector = Icons.Filled.Close,
-                        contentDescription = "",
-                        modifier = Modifier.clickable { onDismiss() })
+                        contentDescription = "Fechar",
+                        modifier = Modifier.clickable { onDismiss() }
+                    )
                 }
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 OutlinedTextField(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text(text = "Nome da cidade") },
-                    value = cityName.value,
-                    onValueChange = { cityName.value = it })
-                Spacer(modifier = Modifier.height(20.dp))
+                    value = viewModel.query,
+                    onValueChange = { viewModel.onQueryChanged(it) }
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                when {
+                    viewModel.query.length < 3 -> {
+                        Text(
+                            text = "Digite uma cidade (mín. 3 letras)",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    viewModel.suggestions.isEmpty() -> {
+                        Text(
+                            text = "Nenhuma cidade encontrada",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 200.dp)
+                        ) {
+                            items(viewModel.suggestions) { city ->
+                                ListItem(
+                                    headlineContent = { Text(city.name) },
+                                    modifier = Modifier.clickable { onConfirm(city.name) }
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(16.dp))
                 Button(
-                    onClick = { onConfirm(cityName.value) },
-                    modifier = Modifier.fillMaxWidth().height(50.dp)
-                ) { Text(text = "OK") }
+                    onClick = { onConfirm(viewModel.query) },
+                    enabled = viewModel.query.isNotBlank(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp)
+                ) {
+                    Text(text = "OK")
+                }
             }
         }
     }
