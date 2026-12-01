@@ -54,7 +54,7 @@ fun ListPage(modifier: Modifier = Modifier,
 }
 
 fun getCities() = List(20) { i ->
-    City(name = "City $i", weather = "Carregando clima..")
+    City(name = "City $i")
 }
 
 @Composable
@@ -82,7 +82,7 @@ fun CityItem(
                 fontSize = 24.sp
             )
             Text(
-                text = city.weather ?: "Carregando clima...",
+                text = "Carregando clima...",
                 fontSize = 16.sp
             )
         }

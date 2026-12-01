@@ -50,11 +50,11 @@ fun MapPage(
             viewModel.addCity(it)
         }
     ) {
-        viewModel.cities.forEach {
-            if (it.location != null) {
-                key(it.name, it.location) {
-                    val markerState = remember { MarkerState(position = it.location) }
-                    Marker(state = markerState, title = it.name, snippet = "${it.location}")
+        viewModel.cities.forEach { city ->
+            city.location?.let { location ->
+                key(city.name, location) {
+                    val markerState = remember { MarkerState(position = location) }
+                    Marker(state = markerState, title = city.name, snippet = "$location")
                 }
             }
         }
