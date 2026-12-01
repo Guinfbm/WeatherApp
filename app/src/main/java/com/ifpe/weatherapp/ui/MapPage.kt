@@ -46,9 +46,7 @@ fun MapPage(
         properties = MapProperties(isMyLocationEnabled = hasLocationPermission),
         uiSettings = MapUiSettings(myLocationButtonEnabled = true),
         onMapClick = {
-            val lat = "%.2f".format(it.latitude)
-            val lng = "%.2f".format(it.longitude)
-            viewModel.add("Cidade@$lat:$lng", location = it)
+            viewModel.addCity(it)
         }
     ) {
         viewModel.cities.forEach {

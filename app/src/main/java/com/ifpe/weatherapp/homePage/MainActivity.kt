@@ -33,6 +33,7 @@ import com.google.firebase.Firebase
 import com.google.firebase.auth.auth
 import com.ifpe.weatherapp.LoginActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ifpe.weatherapp.api.WeatherService
 import com.ifpe.weatherapp.db.fb.FBDatabase
 import com.ifpe.weatherapp.mainViewModel.MainViewModel
 import com.ifpe.weatherapp.mainViewModel.MainViewModelFactory
@@ -52,8 +53,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             val navController = rememberNavController()
             val fbDB = remember { FBDatabase() }
+            val weatherService = remember { WeatherService() }
             val viewModel: MainViewModel = viewModel(
-                factory = MainViewModelFactory(fbDB)
+                factory = MainViewModelFactory(fbDB, weatherService)
             )
             var showDialog by remember { mutableStateOf(false) }
             val currentRoute = navController.currentBackStackEntryAsState()
@@ -68,7 +70,7 @@ class MainActivity : ComponentActivity() {
                     CityDialog(
                         onDismiss = { showDialog = false },
                         onConfirm = { city ->
-                            if (city.isNotBlank()) viewModel.add(city)
+                            if (city.isNotBlank()) viewModel.addCity(city)
                             showDialog = false
                         }
                     )
