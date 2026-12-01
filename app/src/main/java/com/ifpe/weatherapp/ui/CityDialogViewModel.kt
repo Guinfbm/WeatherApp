@@ -13,6 +13,8 @@ class CityDialogViewModel(private val service: WeatherService) : ViewModel() {
     var query by mutableStateOf("")
     var suggestions by mutableStateOf<List<City>>(emptyList())
         private set
+    var isLoading by mutableStateOf(false)
+        private set
     private var subtitles by mutableStateOf<Map<City, String>>(emptyMap())
 
     fun getSubtitle(city: City): String? = subtitles[city]
@@ -20,11 +22,14 @@ class CityDialogViewModel(private val service: WeatherService) : ViewModel() {
     fun onQueryChanged(value: String) {
         query = value
         if (value.length < 3) {
+            isLoading = false
             suggestions = emptyList()
             subtitles = emptyMap()
         } else {
             service.cancelAll()
+            isLoading = true
             service.search(query) { res ->
+                isLoading = false
                 if (res == null) return@search
                 val newSubtitles = mutableMapOf<City, String>()
                 val cities = res.mapNotNull { loc ->
