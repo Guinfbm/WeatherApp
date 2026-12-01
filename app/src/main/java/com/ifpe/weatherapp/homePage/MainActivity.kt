@@ -22,6 +22,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -109,7 +110,7 @@ class MainActivity : ComponentActivity() {
                             BottomNavItem.ListButton,
                             BottomNavItem.MapButton
                         )
-                        BottomNavBar(navController = navController, items = items)
+                        BottomNavBar(viewModel, navController, items)
                     },
                     floatingActionButton = {
                         if (showButton) {
@@ -126,9 +127,19 @@ class MainActivity : ComponentActivity() {
                         launcher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                         MainNavHost(
                             navController = navController,
+                            modifier = Modifier,
                             mainViewModel = viewModel,
                             mainActivity = this@MainActivity
                         )
+                    }
+                    LaunchedEffect(viewModel.page) {
+                        navController.navigate(viewModel.page) {
+                            navController.graph.startDestinationRoute?.let { startDestination ->
+                                popUpTo(startDestination) { saveState = true }
+                            }
+                            restoreState = true
+                            launchSingleTop = true
+                        }
                     }
                 }
             }

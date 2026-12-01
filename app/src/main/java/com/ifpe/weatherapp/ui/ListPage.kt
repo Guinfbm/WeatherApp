@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ifpe.weatherapp.mainViewModel.MainViewModel
 import com.ifpe.weatherapp.model.City
+import com.ifpe.weatherapp.model.Weather
+import com.ifpe.weatherapp.ui.nav.Route
 
 @Composable
 fun ListPage(modifier: Modifier = Modifier,
@@ -38,14 +40,17 @@ fun ListPage(modifier: Modifier = Modifier,
             .fillMaxSize()
             .padding(8.dp)
     ) {
-        items(cityList, key = { it.name }) { city ->
+        items(items = cityList, key = { it.name }) { city ->
             CityItem(
                 city = city,
+                weather = viewModel.weather(city.name),
                 onClose = {
                     viewModel.remove(city)
                     Toast.makeText(activity, "Fechou ${city.name}", Toast.LENGTH_SHORT).show()
                 },
                 onClick = {
+                    viewModel.city = city.name
+                    viewModel.page = Route.Home
                     Toast.makeText(activity, "Clicou em ${city.name}", Toast.LENGTH_SHORT).show()
                 }
             )
@@ -60,10 +65,12 @@ fun getCities() = List(20) { i ->
 @Composable
 fun CityItem(
     city: City,
+    weather: Weather,
     onClick: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val desc = if (weather == Weather.LOADING) "Carregando clima..." else weather.desc
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -82,7 +89,7 @@ fun CityItem(
                 fontSize = 24.sp
             )
             Text(
-                text = "Carregando clima...",
+                text = desc,
                 fontSize = 16.sp
             )
         }

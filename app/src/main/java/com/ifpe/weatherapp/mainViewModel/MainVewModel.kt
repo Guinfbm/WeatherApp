@@ -1,17 +1,24 @@
 package com.ifpe.weatherapp.mainViewModel
 
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.gms.maps.model.LatLng
 import com.ifpe.weatherapp.api.WeatherService
+import com.ifpe.weatherapp.api.toForecast
+import com.ifpe.weatherapp.api.toWeather
 import com.ifpe.weatherapp.db.fb.FBCity
 import com.ifpe.weatherapp.db.fb.FBDatabase
 import com.ifpe.weatherapp.db.fb.FBUser
 import com.ifpe.weatherapp.db.fb.toFBCity
 import com.ifpe.weatherapp.model.City
+import com.ifpe.weatherapp.model.Forecast
 import com.ifpe.weatherapp.model.User
+import com.ifpe.weatherapp.model.Weather
+import com.ifpe.weatherapp.ui.nav.Route
 
 class MainViewModel(
     private val db: FBDatabase,
@@ -22,8 +29,22 @@ class MainViewModel(
     val user: User?
         get() = _user.value
 
-    private val _cities = mutableStateListOf<City>()
-    val cities: List<City> get() = _cities
+    private val _cities = mutableStateMapOf<String, City>()
+    val cities: List<City> by derivedStateOf {
+        _cities.values.toList().sortedBy { it.name }
+    }
+    private val _weather = mutableStateMapOf<String, Weather>()
+    private val _forecast = mutableStateMapOf<String, List<Forecast>?>()
+
+    private var _city = mutableStateOf<String?>(null)
+    var city: String?
+        get() = _city.value
+        set(tmp) { _city.value = tmp }
+
+    private var _page = mutableStateOf<Route>(Route.Home)
+    var page: Route
+        get() = _page.value
+        set(tmp) { _page.value = tmp }
 
     init {
         db.setListener(this)
@@ -60,25 +81,58 @@ class MainViewModel(
     override fun onUserSignOut() {
         _user.value = null
         _cities.clear()
+        _weather.clear()
+        _forecast.clear()
+        _city.value = null
     }
 
     override fun onCityAdded(city: FBCity) {
-        val newCity = city.toCity()
-        if (_cities.none { it.name == newCity.name }) {
-            _cities.add(newCity)
+        city.name?.let { name ->
+            _cities[name] = city.toCity()
         }
     }
 
     override fun onCityUpdated(city: FBCity) {
-        val updated = city.toCity()
-        val index = _cities.indexOfFirst { it.name == updated.name }
-        if (index >= 0) {
-            _cities[index] = updated
+        city.name?.let { name ->
+            _cities.remove(name)
+            _cities[name] = city.toCity()
         }
     }
 
     override fun onCityRemoved(city: FBCity) {
-        _cities.removeAll { it.name == city.name }
+        city.name?.let { name ->
+            _cities.remove(name)
+            _weather.remove(name)
+            _forecast.remove(name)
+            if (_city.value == name) _city.value = null
+        }
+    }
+
+    fun weather(name: String) = _weather.getOrPut(name) {
+        loadWeather(name)
+        Weather.LOADING
+    }
+
+    private fun loadWeather(name: String) {
+        service.getWeather(name) { apiWeather ->
+            apiWeather?.let {
+                _weather[name] = apiWeather.toWeather()
+            }
+        }
+    }
+
+    fun forecast(name: String): List<Forecast>? {
+        if (!_forecast.containsKey(name)) {
+            _forecast[name] = null
+            loadForecast(name)
+        }
+        return _forecast[name]
+    }
+
+    private fun loadForecast(name: String) {
+        service.getForecast(name) { apiForecast ->
+            _forecast[name] = apiForecast?.toForecast() ?: emptyList()
+        }
     }
 
     override fun onCleared() {
