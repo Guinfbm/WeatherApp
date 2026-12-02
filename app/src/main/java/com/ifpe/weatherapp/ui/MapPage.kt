@@ -46,6 +46,7 @@ fun MapPage(
         )
     }
 
+
     GoogleMap(
         modifier = modifier.fillMaxSize(),
         cameraPositionState = camPosState,
